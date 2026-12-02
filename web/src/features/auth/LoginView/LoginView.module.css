@@ -135,3 +135,26 @@
 .locked svg {
   color: var(--highlight);
 }
+
+/* Ссылка на показательную тренировку: по центру под формой, цель нажатия не меньше 44 px */
+.preview {
+  display: inline-flex;
+  min-height: var(--size-touch);
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  padding: 0 var(--spacing-sm);
+  font-size: var(--body-sm-size);
+  font-weight: var(--body-sm-medium-weight);
+  color: var(--link);
+  text-align: center;
+  text-decoration: none;
+}
+.preview:hover {
+  color: var(--primary-deep);
+}
+.preview:focus-visible {
+  outline: none;
+  border-radius: var(--rounded-sm);
+  box-shadow: var(--focus-ring);
+}

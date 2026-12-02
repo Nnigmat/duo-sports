@@ -106,6 +106,18 @@ export const SetWithCamera: Story = {
   },
 };
 
+/** Превью для человека без аккаунта: кнопки «Запись» нет совсем, камеру у него не просят */
+export const WithoutRecord: Story = {
+  args: { showRecord: false },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByRole('button', { name: 'Запись' })).toBeNull();
+    await expect(c.queryByRole('button', { name: 'Начать запись' })).toBeNull();
+    // Остальные действия на месте
+    await expect(c.getByRole('button', { name: 'Техника' })).toBeVisible();
+  },
+};
+
 /** Ролик чибика вместо статичного */
 export const SetWithDemo: Story = {
   args: { demoUrl: sample },

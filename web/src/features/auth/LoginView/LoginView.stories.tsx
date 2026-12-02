@@ -81,3 +81,17 @@ export const LockedDesktop: Story = {
   args: { layout: 'desktop', status: 'locked', initial: { email: 'nikita@example.com', password: 'trenirovka7' } },
   globals: { viewport: { value: 'desktop', isRotated: false } },
 };
+
+export const WithPreviewLink: Story = {
+  args: { preview: { href: '/preview', label: 'Посмотреть, как выглядит тренировка' } },
+  globals: { viewport: { value: 'a15', isRotated: false } },
+  parameters: { docs: { description: { story: 'Ссылка на показательную тренировку для человека без аккаунта. Подпись приходит на языке посетителя.' } } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const link = c.getByRole('link', { name: 'Посмотреть, как выглядит тренировка' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', '/preview');
+    // Цель нажатия не меньше 44 px
+    await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  },
+};

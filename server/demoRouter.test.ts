@@ -112,6 +112,14 @@ describe('GET /api/demo/:file', () => {
     expect(part.status).toBe(206);
     expect(new Uint8Array(await part.arrayBuffer())).toEqual(bytes.slice(2, 5));
   });
+  it('файл из папки, но не ролик упражнения, не отдаётся', async () => {
+    // В dir рядом с роликами лежат записи подходов спортсменов: у них то же имя <uuid>.webm.
+    // Отдавать файл по имени, не спросив базу, значило бы обойти проверку доступа к чужому видео.
+    const stranger = '11111111-2222-3333-4444-555555555555.webm';
+    fs.writeFileSync(path.join(dir, stranger), 'чужая запись');
+    const res = await fetch(`${base}/demo/${stranger}`, { headers: { cookie: cookies.athlete! } });
+    expect(res.status).toBe(404);
+  });
   it('без входа 401; имя не из библиотеки или пропавший файл 404', async () => {
     const file = (await (await put('trainer', 'female', bytes)).json()).demo.female;
     expect((await fetch(`${base}/demo/${file}`)).status).toBe(401);

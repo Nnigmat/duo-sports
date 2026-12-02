@@ -99,6 +99,8 @@ type Props = {
   /** Адрес карточки упражнения для списка на экране старта; без него названия остаются текстом */
   exerciseHref?: (name: string) => string | undefined;
   onOpenExercise?: (href: string) => void;
+  /** false — кнопки «Запись» нет: в превью камеру у постороннего человека не просим */
+  allowRecording?: boolean;
   /** Для дат комментариев; в приложении не передаётся */
   now?: Date;
 };
@@ -110,7 +112,7 @@ type Sheet = 'result' | 'tech' | 'comments' | 'swap' | null;
  * Ход тренировки считает чистый автомат из flow/session, здесь только экран и побочные эффекты.
  * Данные и сохранение приходят пропсами: контейнер выше делает запросы к API.
  */
-export function WorkoutFlow({ workout, dateLabel, techniques, equipment, gender, onUploadVideo, onFinish, onExit, recordingDelaySec, sound, speakNames, library, exerciseHref, onOpenExercise, now, initialSession, onSessionChange, startedAt, finishedAt, ...rest }: Props) {
+export function WorkoutFlow({ workout, dateLabel, techniques, equipment, gender, onUploadVideo, onFinish, onExit, recordingDelaySec, sound, speakNames, library, exerciseHref, onOpenExercise, allowRecording = true, now, initialSession, onSessionChange, startedAt, finishedAt, ...rest }: Props) {
   const [session, dispatch] = useReducer(reduce, workout, (w) => initialSession ? afterReload(initialSession) : initSession(buildSteps(w.blocks)));
   // Один AudioContext на Прохождение: создаётся по «Начать тренировку», закрывается при выходе
   const [beeper] = useState(() => createBeeper(sound));
@@ -286,6 +288,7 @@ export function WorkoutFlow({ workout, dateLabel, techniques, equipment, gender,
         note={note?.text}
         techNew={hasNewComments(comments, shown.exerciseId)}
         startedAt={startedAt}
+        showRecord={allowRecording}
         // На подходах упражнений «Готово» сначала спрашивает факт; у разминки и заминки шторки нет
         onDone={() => {
           markWorkEnd();
@@ -393,6 +396,8 @@ type StageProps = {
   note?: string;
   techNew: boolean;
   startedAt?: number | null;
+  /** false — кнопки «Запись» на экране тренировки нет */
+  showRecord?: boolean;
   /** «Готово» на подходе: у упражнения откроет шторку факта, у разминки завершит шаг */
   onDone: () => void;
   /** «Стоп» у времени на максимум: секунды секундомера уходят в окно результата */
@@ -540,7 +545,7 @@ function RestStage(props: StageProps) {
   );
 }
 
-function StageView({ session, shown, demoUrl, thinkDemoUrl, idleUrl, restUrl, cameraUrl, note, techNew, startedAt, bar, restOver, onBack, onTech, onSwap, onOpenNotes, onRecord, onExit }: StageProps & {
+function StageView({ session, shown, demoUrl, thinkDemoUrl, idleUrl, restUrl, cameraUrl, note, techNew, startedAt, showRecord, bar, restOver, onBack, onTech, onSwap, onOpenNotes, onRecord, onExit }: StageProps & {
   bar: React.ComponentProps<typeof TrainingScreen>['bar'];
   /** Стрелка в шапке: только на таймере и отдыхе */
   onBack?: () => void;
@@ -567,6 +572,7 @@ function StageView({ session, shown, demoUrl, thinkDemoUrl, idleUrl, restUrl, ca
       techNew={techNew}
       recordable={!resting && step.record}
       canRecord={!resting}
+      showRecord={showRecord}
       bar={bar}
       startedAt={startedAt}
       onBack={onBack}

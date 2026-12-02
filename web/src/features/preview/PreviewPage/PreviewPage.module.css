@@ -1,0 +1,67 @@
+.root {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg) var(--spacing-md);
+  /* Нижняя кнопка не должна попадать под жесты и вырезы */
+  padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom));
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-500);
+}
+
+/* Кнопки остаются внизу, даже когда текста мало */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-top: auto;
+}
+
+/* Широкий экран: колонка не растягивается на всю ширину, как и форма входа, откуда сюда приходят */
+@media (min-width: 900px) {
+  .root {
+    width: 100%;
+    max-width: 480px; /* нет токена; та же ширина, что у приветствия на экране входа */
+    margin: 0 auto;
+    justify-content: center;
+    padding: var(--spacing-xl) var(--spacing-lg);
+  }
+  /* По центру экрана кнопки стоят сразу под текстом, а не прижаты к низу окна */
+  .actions {
+    margin-top: var(--spacing-lg);
+  }
+}

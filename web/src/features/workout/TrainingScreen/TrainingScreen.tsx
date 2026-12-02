@@ -45,6 +45,8 @@ type Props = {
   recordable?: boolean;
   /** false — кнопка «Запись» недоступна (например, на отдыхе) */
   canRecord?: boolean;
+  /** false — кнопки «Запись» нет совсем: в превью камеру у постороннего человека не просим */
+  showRecord?: boolean;
   /** Нижний ряд: режим и его обработчики */
   bar: ComponentProps<typeof ActionBar>;
   /** Метка начала тренировки (мс): под названием круга идёт общее время; без неё времени нет */
@@ -77,6 +79,7 @@ export function TrainingScreen({
   techNew,
   recordable,
   canRecord = true,
+  showRecord = true,
   bar,
   startedAt,
   onBack,
@@ -139,14 +142,16 @@ export function TrainingScreen({
         </div>
 
         <div className={styles.right}>
-          <IconButton
-            icon="camera"
-            caption="Запись"
-            aria-label={recordable ? 'Начать запись' : 'Запись'}
-            active={recordable}
-            disabled={!canRecord}
-            onClick={onRecord}
-          />
+          {showRecord && (
+            <IconButton
+              icon="camera"
+              caption="Запись"
+              aria-label={recordable ? 'Начать запись' : 'Запись'}
+              active={recordable}
+              disabled={!canRecord}
+              onClick={onRecord}
+            />
+          )}
         </div>
 
         <div className={styles.bottom}>

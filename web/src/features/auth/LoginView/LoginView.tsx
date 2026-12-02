@@ -16,11 +16,13 @@ type Props = {
   forgotHref?: string;
   /** Подставить значения, например при повторной попытке */
   initial?: Partial<Pick<LoginValues, 'email' | 'password'>>;
+  /** Ссылка на показательную тренировку: подпись на языке посетителя. Без неё ссылки нет. */
+  preview?: { href: string; label: string };
   layout?: 'mobile' | 'desktop';
 };
 
 /** Экран «Вход»: на десктопе слева приветствие с персонажем, справа форма; на телефоне только форма. */
-export function LoginView({ status, onSubmit, forgotHref, initial, layout = 'mobile' }: Props) {
+export function LoginView({ status, onSubmit, forgotHref, initial, preview, layout = 'mobile' }: Props) {
   const desktop = layout === 'desktop';
   const [email, setEmail] = useState(initial?.email ?? '');
   const [password, setPassword] = useState(initial?.password ?? '');
@@ -114,6 +116,12 @@ export function LoginView({ status, onSubmit, forgotHref, initial, layout = 'mob
             Войти
           </Button>
         </form>
+
+        {preview && (
+          <a href={preview.href} className={styles.preview}>
+            {preview.label}
+          </a>
+        )}
       </div>
     </main>
   );
