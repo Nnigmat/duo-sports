@@ -12,17 +12,24 @@ const GENDERS: Gender[] = ['female', 'male'];
 
 /**
  * Ролики чибика к упражнению. PUT/DELETE /exercises/:id/demo/:gender — тренер и админ; GET /demo/:file — любой вошедший.
- * Файлы лежат в dir рядом с видео подходов, но в таблице videos их нет: доступ не привязан к спортсмену.
+ *
+ * Ролик общий: он не привязан к спортсмену, и его видит любой вошедший. Но в dir рядом лежат
+ * записи подходов с именами того же вида <uuid>.<ext>, а к ним доступ есть только у самого
+ * спортсмена, его тренера и админа. Поэтому имя файла само по себе правом не является:
+ * отдаём только то, что числится роликом у упражнения.
  */
 export function demoRouter({ db, dir, maxBytes }: { db: Db; dir: string; maxBytes: number }): Router {
   const router = Router();
   const auth = requireUser(db);
   const entryOf = (slug: string) => libraryOf(db).find((e) => e.id === slug);
+  /** Файл числится роликом хотя бы у одного упражнения */
+  const isDemoFile = (file: string) =>
+    !!db.prepare('SELECT 1 FROM exercises WHERE demo_female = ? OR demo_male = ? LIMIT 1').get(file, file);
   const removeFile = (file: string | undefined) => (file ? rm(path.join(dir, file), { force: true }) : Promise.resolve());
 
   router.get('/demo/:file', auth, (req, res) => {
     const file = String(req.params.file);
-    if (!UUID_FILE.test(file)) return void res.status(404).json({ error: 'not_found' });
+    if (!UUID_FILE.test(file) || !isDemoFile(file)) return void res.status(404).json({ error: 'not_found' });
     res.sendFile(path.resolve(dir, file), { headers: { 'Cache-Control': 'private, max-age=3600' } }, (err) => {
       if (!err || res.headersSent) return;
       res.removeHeader('Cache-Control');
