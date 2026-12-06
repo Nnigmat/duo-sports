@@ -28,6 +28,9 @@ const MAX_DEMO_BYTES = 50 * 1024 * 1024; // ролик чибика — секу
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
+// Слушаем только петлю: снаружи приложение открыто через Caddy, напрямую порт никому
+// не нужен. HOST оставлен на случай, когда порт надо отдать в сеть (например, из контейнера).
+const host = process.env.HOST ?? '127.0.0.1';
 
 app.use(requestLogger);
 
@@ -77,6 +80,6 @@ app.use((err: unknown, req: express.Request, res: express.Response, _next: expre
   if (!res.headersSent) res.status(500).json({ error: 'Внутренняя ошибка' });
 });
 
-app.listen(port, () => {
+app.listen(port, host, () => {
   logger.info(`Сервер: http://localhost:${port}`);
 });
