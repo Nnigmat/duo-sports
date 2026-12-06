@@ -5,6 +5,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # SENTRY_DSN, VITE_SENTRY_DSN и ANTHROPIC_API_KEY приходят из GitHub Secrets (deploy.yml)
+# строками NAME=значение на stdin, а не в аргументах: в командной строке их видно
+# в ps и /proc/<pid>/cmdline любому локальному пользователю всё время сборки.
+if [ ! -t 0 ]; then
+  while IFS='=' read -r name value; do
+    [[ $name =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+    export "$name=$value"
+  done
+  # Остаток stdin никому дальше не нужен: ни git, ни npm не должны его вычитать
+  exec 0</dev/null
+fi
+
 for name in SENTRY_DSN VITE_SENTRY_DSN; do
   [ -n "${!name:-}" ] || echo "Предупреждение: $name не задан, Sentry будет выключен" >&2
 done
