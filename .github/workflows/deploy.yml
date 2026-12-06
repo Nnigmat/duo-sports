@@ -38,5 +38,10 @@ jobs:
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          ssh -i ~/.ssh/id sport@${{ secrets.SSH_HOST }} \
-            "SENTRY_DSN='$SENTRY_DSN' VITE_SENTRY_DSN='$VITE_SENTRY_DSN' ANTHROPIC_API_KEY='$ANTHROPIC_API_KEY' ~/duo-sport/scripts/deploy.sh"
+          # Секреты уходят по stdin: в аргументах ssh они видны в ps и
+          # /proc/<pid>/cmdline на сервере всё время сборки
+          printf '%s\n' \
+            "SENTRY_DSN=$SENTRY_DSN" \
+            "VITE_SENTRY_DSN=$VITE_SENTRY_DSN" \
+            "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" \
+            | ssh -i ~/.ssh/id sport@${{ secrets.SSH_HOST }} '~/duo-sport/scripts/deploy.sh'
